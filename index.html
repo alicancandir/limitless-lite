@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Limitless Lite</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#111111">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <style>
+    :root { --pad: 14px; --radius: 12px; --bg:#0f1115; --fg:#f7f7f7; --muted:#b5b5b5; --card:#181b22; }
+    * { box-sizing: border-box; }
+    html, body { margin:0; padding:0; height:100%; background:var(--bg); color:var(--fg); font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; }
+    header { padding: var(--pad); position: sticky; top:0; background: linear-gradient(180deg, rgba(15,17,21,.95), rgba(15,17,21,.75)); backdrop-filter: blur(8px); border-bottom: 1px solid #242833; z-index: 10; }
+    header h1 { margin: 0; font-size: 18px; letter-spacing: .5px; }
+    nav { display:flex; gap:8px; padding: var(--pad); position: sticky; top:56px; background:var(--bg); z-index:9; overflow:auto; }
+    nav button { flex:1; padding:10px 12px; border-radius: 999px; border: 1px solid #2a2f3a; background:#151822; color:var(--fg); white-space:nowrap; }
+    nav button.active { background:#2a2f3a; }
+    main { padding: var(--pad); padding-bottom: 92px; }
+    section { display:none; }
+    section.active { display:block; }
+    .card { background: var(--card); border: 1px solid #242833; padding: var(--pad); border-radius: var(--radius); margin-bottom: var(--pad); }
+    h2 { font-size: 16px; margin: 0 0 10px 0; }
+    .row { display:flex; gap:8px; }
+    input, textarea, select { width:100%; padding:10px; border-radius:10px; border:1px solid #313645; background:#0f1218; color:var(--fg); }
+    label { display:block; font-size:12px; color:var(--muted); margin-bottom:6px; }
+    small { color:var(--muted); }
+    ul.list { list-style:none; margin:0; padding:0; }
+    ul.list li { display:flex; align-items:center; gap:10px; padding:10px; border:1px solid #2a2f3a; border-radius:12px; margin-bottom:8px; background:#121622; }
+    .spacer { height: 16px; }
+    .pill { font-size: 12px; border:1px solid #2a2f3a; padding:4px 8px; border-radius:999px; color:var(--muted); }
+    .btn { padding:10px 12px; border-radius:10px; border:1px solid #2a2f3a; background:#1a1f2b; color:var(--fg); cursor:pointer; }
+    .btn.primary { background:#2d68ff; border-color:#2d68ff; color:white; }
+    .right { margin-left:auto; }
+    .muted { color: var(--muted); }
+    .grid2 { display:grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .checkbox { width:20px; height:20px; }
+    footer { position: fixed; left:0; right:0; bottom:0; background:rgba(15,17,21,.96); border-top:1px solid #242833; padding:8px var(--pad); display:flex; gap:8px; }
+    footer .btn { flex:1; }
+  </style>
+</head>
+<body>
+<header>
+  <h1>Limitless Lite</h1>
+  <small class="muted">Fokus • Sport • Ernährung • Aufgaben • Einkauf</small>
+</header>
+
+<nav>
+  <button data-tab="focus" class="active">Fokus</button>
+  <button data-tab="sport">Sport</button>
+  <button data-tab="nutrition">Ernährung</button>
+  <button data-tab="todos">To-dos</button>
+  <button data-tab="shopping">Einkauf</button>
+  <button data-tab="settings">Einstellungen</button>
+</nav>
+
+<main>
+  <section id="focus" class="active">
+    <div class="card">
+      <h2>Täglicher Fokus</h2>
+      <div class="grid2">
+        <div>
+          <label>Schlafstunden</label>
+          <input id="sleepHours" type="number" min="0" step="0.5" placeholder="z. B. 7.5">
+        </div>
+        <div>
+          <label>Stimmung (1–10)</label>
+          <input id="mood" type="number" min="1" max="10">
+        </div>
+      </div>
+      <div class="spacer"></div>
+      <label>3 Dinge, die heute wichtig sind</label>
+      <textarea id="top3" rows="3" placeholder="…"></textarea>
+      <div class="spacer"></div>
+      <button class="btn primary" id="saveFocus">Speichern</button>
+      <small id="focusSaved" class="muted"></small>
+    </div>
+
+    <div class="card">
+      <h2>Gewohnheiten</h2>
+      <ul class="list" id="habitsList"></ul>
+      <div class="row">
+        <input id="habitName" placeholder="Neue Gewohnheit (z. B. 10 min Meditation)">
+        <button class="btn" id="addHabit">Hinzufügen</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="sport">
+    <div class="card">
+      <h2>Training</h2>
+      <div class="grid2">
+        <input id="workoutTitle" placeholder="z. B. Kraft – Push">
+        <input id="workoutDuration" type="number" min="0" placeholder="Minuten">
+      </div>
+      <div class="spacer"></div>
+      <textarea id="workoutNotes" rows="3" placeholder="Übungen / Sätze / Wiederholungen"></textarea>
+      <div class="spacer"></div>
+      <button class="btn primary" id="logWorkout">Workout speichern</button>
+    </div>
+    <div class="card">
+      <h2>Verlauf</h2>
+      <ul class="list" id="workoutHistory"></ul>
+    </div>
+  </section>
+
+  <section id="nutrition">
+    <div class="card">
+      <h2>Ernährung</h2>
+      <div class="grid2">
+        <input id="mealTitle" placeholder="Mahlzeit (z. B. Frühstück)">
+        <input id="mealCalories" type="number" min="0" placeholder="kcal (optional)">
+      </div>
+      <div class="spacer"></div>
+      <textarea id="mealNotes" rows="3" placeholder="Zutaten / Makros / Notizen"></textarea>
+      <div class="spacer"></div>
+      <button class="btn primary" id="logMeal">Speichern</button>
+    </div>
+    <div class="card">
+      <h2>Heute</h2>
+      <ul class="list" id="mealsToday"></ul>
+    </div>
+  </section>
+
+  <section id="todos">
+    <div class="card">
+      <h2>Aufgaben</h2>
+      <div class="grid2">
+        <input id="todoTitle" placeholder="Aufgabe">
+        <input id="todoWhen" type="datetime-local">
+      </div>
+      <div class="spacer"></div>
+      <div class="row">
+        <button class="btn" id="addTodo">Hinzufügen</button>
+        <button class="btn right" id="exportICS">Als .ics exportieren</button>
+      </div>
+      <small class="muted">Hinweis: Geplante Push-Erinnerungen benötigen Web-Push mit Server. Der .ics-Export legt Termine im Kalender an.</small>
+    </div>
+    <div class="card">
+      <h2>Liste</h2>
+      <ul class="list" id="todoList"></ul>
+    </div>
+  </section>
+
+  <section id="shopping">
+    <div class="card">
+      <h2>Einkaufsliste</h2>
+      <div class="row">
+        <input id="itemName" placeholder="Artikel">
+        <input id="itemQty" placeholder="Menge">
+        <button class="btn" id="addItem">Add</button>
+      </div>
+      <div class="spacer"></div>
+      <ul class="list" id="shoppingList"></ul>
+      <div class="row">
+        <button class="btn" id="shareList">Teilen</button>
+        <button class="btn right" id="clearBought">Gekaufte entfernen</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="settings">
+    <div class="card">
+      <h2>Einstellungen</h2>
+      <div class="row">
+        <button class="btn" id="installBtn" hidden>App installieren</button>
+        <button class="btn" id="notifyBtn">Benachrichtigungen erlauben</button>
+      </div>
+      <div class="spacer"></div>
+      <small class="muted">Offline: App-Shell & Daten werden lokal gespeichert (IndexedDB). Für geplante Erinnerungen später Web-Push aktivierbar.</small>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <button class="btn" id="backupBtn">Backup exportieren</button>
+  <button class="btn" id="restoreBtn">Backup importieren</button>
+</footer>
+
+<script type="module" src="js/app.js"></script>
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => navigator.serviceWorker.register('sw.js'));
+  }
+</script>
+</body>
+</html>
